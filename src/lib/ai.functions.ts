@@ -338,7 +338,18 @@ Número de avaliações: ${lead.total_avaliacoes ?? "não fornecido"}`;
             choices?: Array<{ message?: { content?: string } }>;
           };
           const texto = j.choices?.[0]?.message?.content?.trim() ?? "";
-          if (texto) return interpretarResposta(texto, primeira, data.canal);
+          if (texto) {
+            try {
+              return interpretarResposta(texto, primeira, data.canal);
+            } catch (error) {
+              // Uma resposta com secções incompletas é recuperável: repetir a
+              // chamada evita expor um erro vermelho por uma variação de formato.
+              if (attempt < 2) {
+                await sleep(400 * (attempt + 1));
+                continue;
+              }
+            }
+          }
           break; // resposta vazia — tentar o fallback direto
         }
 
@@ -405,7 +416,15 @@ Número de avaliações: ${lead.total_avaliacoes ?? "não fornecido"}`;
             ?.map((p) => p.text ?? "")
             .join("")
             .trim() ?? "";
-        return interpretarResposta(texto, primeira, data.canal);
+        try {
+          return interpretarResposta(texto, primeira, data.canal);
+        } catch (error) {
+          if (attempt < 2) {
+            await sleep(400 * (attempt + 1));
+            continue;
+          }
+          throw error;
+        }
       }
 
       if (r.status === 429 && attempt < 2) {

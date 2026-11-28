@@ -22,7 +22,7 @@ import { format } from "date-fns";
 import { gerarAbordagem } from "@/lib/ai.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 import {
   Dialog,
   DialogContent,
@@ -104,23 +104,35 @@ export function LeadDialog({
     (lead?.status_funil as EtapaFunil | null) ?? "novo",
   );
 
+  const { data: leadAtualizado } = useQuery({
+    queryKey: ["lead", lead?.id],
+    enabled: Boolean(lead?.id && open),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("leads").select("*").eq("id", lead!.id).single();
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 0,
+  });
+  const leadVisivel = leadAtualizado ?? lead;
+
   // Reinicia a conversa ao abrir/trocar de lead, recuperando a última abordagem salva.
   useEffect(() => {
-    if (lead && open) {
-      setConversa(lead.abordagem_ia ? [{ autor: "vendedor", texto: lead.abordagem_ia }] : []);
+    if (leadVisivel && open) {
+      setConversa(leadVisivel.abordagem_ia ? [{ autor: "vendedor", texto: leadVisivel.abordagem_ia }] : []);
       setAnalise(null);
       setClienteInput("");
       setAnexos([]);
-      setEtapa((lead.status_funil as EtapaFunil | null) ?? "novo");
-      setEmail(lead.email ?? "");
-      setDecisor(lead.decisor ?? "");
-      setValorEstimado(lead.valor_estimado?.toString() ?? "");
+      setEtapa((leadVisivel.status_funil as EtapaFunil | null) ?? "novo");
+      setEmail(leadVisivel.email ?? "");
+      setDecisor(leadVisivel.decisor ?? "");
+      setValorEstimado(leadVisivel.valor_estimado?.toString() ?? "");
       setFollowupSubject("");
-      const nextFollowup = Math.min(Math.max((lead.tentativas_contacto ?? 0) + 1, 1), 10);
+      const nextFollowup = Math.min(Math.max((leadVisivel.tentativas_contacto ?? 0) + 1, 1), 10);
       setFollowupStep(nextFollowup);
-      setFollowupMessage(mensagemFollowup(nextFollowup, lead.nome_empresa));
+      setFollowupMessage(mensagemFollowup(nextFollowup, leadVisivel.nome_empresa));
     }
-  }, [lead, open]);
+  }, [leadVisivel, open]);
 
   const { data: interacoes } = useQuery({
     queryKey: ["interacoes", lead?.id],
@@ -149,11 +161,14 @@ export function LeadDialog({
       setConversa(novaConversa);
       setClienteInput("");
       setAnexos([]);
-      const { error } = await supabase.from("leads").update({
-        abordagem_ia: res.texto,
+      const update: TablesUpdate<"leads"> = {
         tentativas_contacto: (lead!.tentativas_contacto ?? 0) + 1,
         ultima_interacao_at: new Date().toISOString(),
-      }).eq("id", lead!.id);
+      };
+      // abordagem_ia representa a primeira abordagem e não deve ser substituída
+      // pelas respostas de acompanhamento geradas depois.
+      if (historico.length === 0) update.abordagem_ia = res.texto;
+      const { error } = await supabase.from("leads").update(update).eq("id", lead!.id);
       if (error) throw error;
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       toast.success("Mensagem gerada!");
