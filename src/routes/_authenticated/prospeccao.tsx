@@ -74,6 +74,9 @@ function ProspeccaoPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const colunaComercialEmFalta = (error: { code?: string; message?: string } | null) =>
+    error?.code === "42703" || error?.message?.includes("schema cache") === true;
+
   const addMutation = useMutation({
     mutationFn: async (place: PlaceResult) => {
       if (!user) throw new Error("Sessão expirada. Entre novamente.");
@@ -98,7 +101,7 @@ function ProspeccaoPage() {
         temperatura,
         status: "novo",
       });
-      const { error } = await supabase.from("leads").insert({
+      const leadCompleto = {
         user_id: user.id,
         nome_empresa: place.nome_empresa,
         telefone: place.telefone,
@@ -123,7 +126,28 @@ function ProspeccaoPage() {
           reuniao_at: null,
         }),
         website_status: place.website ? "existente" : "nao_verificado",
-      });
+      };
+      let { error } = await supabase.from("leads").insert(leadCompleto);
+      // Compatibilidade com bases publicadas que ainda só têm o schema base.
+      // O lead continua a ser adicionado; os campos comerciais serão preenchidos
+      // quando a migração de reparação for aplicada.
+      if (error && colunaComercialEmFalta(error)) {
+        const leadBase = {
+          user_id: user.id,
+          nome_empresa: place.nome_empresa,
+          telefone: place.telefone,
+          endereco: place.endereco,
+          website: place.website,
+          rating: place.rating,
+          total_avaliacoes: place.total_avaliacoes,
+          score_seo: place.score_seo,
+          place_id: place.place_id,
+          nicho,
+          cidade,
+          status_funil: "novo" as const,
+        };
+        ({ error } = await supabase.from("leads").insert(leadBase));
+      }
       if (error) throw error;
       return place.place_id;
     },
