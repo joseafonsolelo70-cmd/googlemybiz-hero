@@ -75,6 +75,10 @@ function mensagemFollowup(indice: number, empresa: string): string {
   return FOLLOWUP_TEMPLATES[indice - 1].replaceAll("{empresa}", empresa);
 }
 
+function colunaComercialEmFalta(error: { code?: string; message?: string } | null): boolean {
+  return error?.code === "42703" || error?.message?.includes("schema cache") === true;
+}
+
 export function LeadDialog({
   lead,
   open,
@@ -168,7 +172,13 @@ export function LeadDialog({
       // abordagem_ia representa a primeira abordagem e não deve ser substituída
       // pelas respostas de acompanhamento geradas depois.
       if (historico.length === 0) update.abordagem_ia = res.texto;
-      const { error } = await supabase.from("leads").update(update).eq("id", lead!.id);
+      let { error } = await supabase.from("leads").update(update).eq("id", lead!.id);
+      // Algumas instâncias publicadas ainda não receberam a migração comercial.
+      // Guardar a abordagem é prioritário e continua possível sem os campos de
+      // cadência; a migração de reparação adicionada ao repositório completa-os.
+      if (error && historico.length === 0 && colunaComercialEmFalta(error)) {
+        ({ error } = await supabase.from("leads").update({ abordagem_ia: res.texto }).eq("id", lead!.id));
+      }
       if (error) throw error;
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       toast.success("Mensagem gerada!");
@@ -266,7 +276,8 @@ export function LeadDialog({
         supabase.from("interacoes").insert({ lead_id: lead!.id, user_id: user!.id, notas: texto, tipo: canal === "email" ? "email" : "mensagem" }),
         supabase.from("leads").update({ tentativas_contacto: (lead!.tentativas_contacto ?? 0) + 1, ultima_interacao_at: new Date().toISOString(), proxima_acao: "Aguardar resposta ao follow-up" }).eq("id", lead!.id),
       ]);
-      if (interactionError || leadError) throw interactionError ?? leadError;
+      if (interactionError) throw interactionError;
+      if (leadError && !colunaComercialEmFalta(leadError)) throw leadError;
     },
     onSuccess: () => {
       const nextFollowup = Math.min(followupStep + 1, 10);
