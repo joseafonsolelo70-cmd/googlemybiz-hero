@@ -6,8 +6,8 @@
 
 /*
  * GMN Prospect — Design System
- * Professional palette: deep violet, white, cool gray.
- * Highlighted action color = vibrant violet.
+ * Professional palette: deep navy blue, white, cool gray.
+ * Highlighted action color = vibrant navy blue.
  * All colors in oklch and exposed as semantic tokens.
  */
 
@@ -63,114 +63,114 @@
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.985 0.004 285);
-  --foreground: oklch(0.23 0.04 285);
+  --background: oklch(0.985 0.004 255);
+  --foreground: oklch(0.23 0.04 255);
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.23 0.04 285);
+  --card-foreground: oklch(0.23 0.04 255);
 
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.23 0.04 285);
+  --popover-foreground: oklch(0.23 0.04 255);
 
-  /* Deep violet */
-  --primary: oklch(0.32 0.085 285);
-  --primary-foreground: oklch(0.985 0.003 285);
+  /* Deep navy blue */
+  --primary: oklch(0.32 0.085 255);
+  --primary-foreground: oklch(0.985 0.003 255);
 
-  --secondary: oklch(0.955 0.01 285);
-  --secondary-foreground: oklch(0.32 0.085 285);
+  --secondary: oklch(0.955 0.01 255);
+  --secondary-foreground: oklch(0.32 0.085 255);
 
-  --muted: oklch(0.96 0.008 285);
-  --muted-foreground: oklch(0.52 0.03 285);
+  --muted: oklch(0.96 0.008 255);
+  --muted-foreground: oklch(0.52 0.03 255);
 
-  --accent: oklch(0.93 0.03 285);
-  --accent-foreground: oklch(0.32 0.085 285);
+  --accent: oklch(0.93 0.03 255);
+  --accent-foreground: oklch(0.32 0.085 255);
 
-  /* Highlighted call-to-action — vibrant violet */
-  --action: oklch(0.58 0.17 285);
-  --action-foreground: oklch(0.99 0.005 285);
+  /* Highlighted call-to-action — vibrant navy blue */
+  --action: oklch(0.52 0.17 255);
+  --action-foreground: oklch(0.99 0.005 255);
 
   --success: oklch(0.62 0.15 152);
-  --success-foreground: oklch(0.99 0.005 285);
+  --success-foreground: oklch(0.99 0.005 255);
 
   --warning: oklch(0.74 0.16 70);
-  --warning-foreground: oklch(0.25 0.04 285);
+  --warning-foreground: oklch(0.25 0.04 255);
 
   --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.985 0.003 285);
+  --destructive-foreground: oklch(0.985 0.003 255);
 
-  --border: oklch(0.9 0.012 285);
-  --input: oklch(0.9 0.012 285);
-  --ring: oklch(0.58 0.17 285);
+  --border: oklch(0.9 0.012 255);
+  --input: oklch(0.9 0.012 255);
+  --ring: oklch(0.52 0.17 255);
 
-  --chart-1: oklch(0.58 0.17 285);
+  --chart-1: oklch(0.52 0.17 255);
   --chart-2: oklch(0.62 0.15 152);
   --chart-3: oklch(0.74 0.16 70);
   --chart-4: oklch(0.55 0.18 300);
   --chart-5: oklch(0.65 0.2 20);
 
-  /* Dark violet sidebar */
-  --sidebar: oklch(0.27 0.06 285);
-  --sidebar-foreground: oklch(0.9 0.015 285);
-  --sidebar-primary: oklch(0.58 0.17 285);
-  --sidebar-primary-foreground: oklch(0.99 0.005 285);
-  --sidebar-accent: oklch(0.33 0.07 285);
-  --sidebar-accent-foreground: oklch(0.97 0.01 285);
-  --sidebar-border: oklch(0.36 0.06 285);
-  --sidebar-ring: oklch(0.58 0.17 285);
+  /* Dark navy blue sidebar */
+  --sidebar: oklch(0.27 0.06 255);
+  --sidebar-foreground: oklch(0.9 0.015 255);
+  --sidebar-primary: oklch(0.52 0.17 255);
+  --sidebar-primary-foreground: oklch(0.99 0.005 255);
+  --sidebar-accent: oklch(0.33 0.07 255);
+  --sidebar-accent-foreground: oklch(0.97 0.01 255);
+  --sidebar-border: oklch(0.36 0.06 255);
+  --sidebar-ring: oklch(0.52 0.17 255);
 }
 
 .dark {
-  --background: oklch(0.18 0.03 285);
-  --foreground: oklch(0.96 0.01 285);
+  --background: oklch(0.18 0.03 255);
+  --foreground: oklch(0.96 0.01 255);
 
-  --card: oklch(0.23 0.04 285);
-  --card-foreground: oklch(0.96 0.01 285);
+  --card: oklch(0.23 0.04 255);
+  --card-foreground: oklch(0.96 0.01 255);
 
-  --popover: oklch(0.23 0.04 285);
-  --popover-foreground: oklch(0.96 0.01 285);
+  --popover: oklch(0.23 0.04 255);
+  --popover-foreground: oklch(0.96 0.01 255);
 
-  --primary: oklch(0.7 0.12 285);
-  --primary-foreground: oklch(0.18 0.03 285);
+  --primary: oklch(0.7 0.12 255);
+  --primary-foreground: oklch(0.18 0.03 255);
 
-  --secondary: oklch(0.3 0.04 285);
-  --secondary-foreground: oklch(0.96 0.01 285);
+  --secondary: oklch(0.3 0.04 255);
+  --secondary-foreground: oklch(0.96 0.01 255);
 
-  --muted: oklch(0.3 0.04 285);
-  --muted-foreground: oklch(0.7 0.03 285);
+  --muted: oklch(0.3 0.04 255);
+  --muted-foreground: oklch(0.7 0.03 255);
 
-  --accent: oklch(0.33 0.05 285);
-  --accent-foreground: oklch(0.96 0.01 285);
+  --accent: oklch(0.33 0.05 255);
+  --accent-foreground: oklch(0.96 0.01 255);
 
-  --action: oklch(0.62 0.17 285);
-  --action-foreground: oklch(0.99 0.005 285);
+  --action: oklch(0.55 0.17 255);
+  --action-foreground: oklch(0.99 0.005 255);
 
   --success: oklch(0.65 0.15 152);
-  --success-foreground: oklch(0.18 0.03 285);
+  --success-foreground: oklch(0.18 0.03 255);
 
   --warning: oklch(0.76 0.16 70);
-  --warning-foreground: oklch(0.2 0.03 285);
+  --warning-foreground: oklch(0.2 0.03 255);
 
   --destructive: oklch(0.62 0.2 27);
-  --destructive-foreground: oklch(0.98 0.003 285);
+  --destructive-foreground: oklch(0.98 0.003 255);
 
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.62 0.17 285);
+  --ring: oklch(0.55 0.17 255);
 
-  --chart-1: oklch(0.62 0.17 285);
+  --chart-1: oklch(0.55 0.17 255);
   --chart-2: oklch(0.65 0.15 152);
   --chart-3: oklch(0.76 0.16 70);
   --chart-4: oklch(0.6 0.18 300);
   --chart-5: oklch(0.68 0.2 20);
 
-  --sidebar: oklch(0.2 0.03 285);
-  --sidebar-foreground: oklch(0.9 0.015 285);
-  --sidebar-primary: oklch(0.62 0.17 285);
-  --sidebar-primary-foreground: oklch(0.99 0.005 285);
-  --sidebar-accent: oklch(0.27 0.04 285);
-  --sidebar-accent-foreground: oklch(0.96 0.01 285);
+  --sidebar: oklch(0.2 0.03 255);
+  --sidebar-foreground: oklch(0.9 0.015 255);
+  --sidebar-primary: oklch(0.55 0.17 255);
+  --sidebar-primary-foreground: oklch(0.99 0.005 255);
+  --sidebar-accent: oklch(0.27 0.04 255);
+  --sidebar-accent-foreground: oklch(0.96 0.01 255);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.62 0.17 285);
+  --sidebar-ring: oklch(0.55 0.17 255);
 }
 
 @layer base {
