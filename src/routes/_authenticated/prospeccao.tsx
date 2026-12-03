@@ -64,6 +64,11 @@ function ProspeccaoPage() {
     },
   });
 
+  useEffect(() => {
+    if (!existingIds) return;
+    setResults((current) => current.filter((place) => !existingIds.has(place.place_id)));
+  }, [existingIds]);
+
   const searchMutation = useMutation({
     mutationFn: () => search({ data: { nicho, cidade } }),
     onSuccess: (data) => {

@@ -87,7 +87,9 @@ async function searchViaSerpApi(
   query: string,
   apiKey: string,
 ): Promise<PlaceResult[]> {
-  const offsets = [0, 20, 40, 60, 80];
+  // Consultar mais páginas permite encontrar um novo grupo quando as primeiras
+  // páginas já foram integralmente prospectadas.
+  const offsets = Array.from({ length: 10 }, (_, index) => index * 20);
   const pagePromises = offsets.map(async (start) => {
     const url = new URL("https://serpapi.com/search.json");
     url.searchParams.set("engine", "google_maps");
@@ -250,10 +252,38 @@ export const searchPlaces = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const query = `${data.nicho} em ${data.cidade}`;
 
+    const { data: leadsExistentes, error: leadsError } = await supabase
+      .from("leads")
+      .select("place_id, nome_empresa, endereco")
+      .eq("user_id", userId);
+    if (leadsError) throw new Error("Não foi possível verificar as empresas já pesquisadas.");
+
+    const normalizar = (valor: string | null | undefined) =>
+      (valor ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    const idsExistentes = new Set(
+      (leadsExistentes ?? []).map((lead) => lead.place_id).filter(Boolean) as string[],
+    );
+    const empresasExistentes = new Set(
+      (leadsExistentes ?? [])
+        .map((lead) => `${normalizar(lead.nome_empresa)}|${normalizar(lead.endereco)}`)
+        .filter((chave) => chave !== "|"),
+    );
+    const apenasNovas = (resultados: PlaceResult[]) =>
+      resultados.filter((resultado) => {
+        if (idsExistentes.has(resultado.place_id)) return false;
+        const chave = `${normalizar(resultado.nome_empresa)}|${normalizar(resultado.endereco)}`;
+        return !empresasExistentes.has(chave);
+      });
+
     // Prefer the shared SerpAPI key (no setup needed by the user).
     const serpKey = process.env.SERPAPI_API_KEY;
     if (serpKey) {
-      return searchViaSerpApi(query, serpKey);
+      return apenasNovas(await searchViaSerpApi(query, serpKey));
     }
 
     // Fallback: user's own Google Maps API key from their profile.
@@ -270,5 +300,5 @@ export const searchPlaces = createServerFn({ method: "POST" })
       );
     }
 
-    return searchViaGooglePlaces(query, apiKey);
+    return apenasNovas(await searchViaGooglePlaces(query, apiKey));
   });
