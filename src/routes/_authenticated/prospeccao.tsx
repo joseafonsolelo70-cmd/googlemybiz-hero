@@ -157,7 +157,15 @@ function ProspeccaoPage() {
       return place.place_id;
     },
     onSuccess: (placeId) => {
+      // Retirar o cartão evita que o mesmo lead possa ser guardado novamente
+      // enquanto a pesquisa continua visível ou é restaurada da sessão.
+      setResults((current) => current.filter((place) => place.place_id !== placeId));
       setAdded((prev) => new Set(prev).add(placeId));
+      queryClient.setQueryData<Set<string>>(["leads", "place_ids", user?.id], (previous) => {
+        const next = new Set(previous ?? []);
+        next.add(placeId);
+        return next;
+      });
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       toast.success("Lead adicionado ao CRM.", { id: "lead-add" });
     },
